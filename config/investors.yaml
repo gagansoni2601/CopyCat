@@ -1,0 +1,151 @@
+# config/investors.yaml
+#
+# Master list of "marquee investors" to track for the clone-investing strategy.
+#
+# Why this file exists:
+# NSE/BSE shareholding, SAST, and bulk/block deal filings record a "holder name"
+# or "acquirer name" as free text exactly as filed by the company/registrar.
+# The SAME real-world investor shows up under many different spellings across
+# different companies and different years, e.g.:
+#   "VIJAY KISHANLAL KEDIA", "VIJAY KEDIA", "Vijay Krishanlal Kedia"
+# and sometimes under a *related entity* that is really the same money, e.g.:
+#   "KEDIA SECURITIES PRIVATE LIMITED" (Vijay Kedia's family broking vehicle)
+#
+# This file solves two separate problems:
+#   1. NAME MATCHING  -> group all known spellings/entities under one canonical investor_id
+#   2. SELF-EXCLUSION -> flag entities that are the investor's OWN promoter/founder
+#                         company (not a "pick" -- exclude these from clone signals)
+#
+# Maintenance note: this list is NOT meant to be inferred automatically.
+# New aliases/typos surface over time (new SAST filings, new registrars).
+# Review and hand-edit this file periodically -- treat it as ground truth,
+# not as something a script should try to guess.
+
+investors:
+
+  - investor_id: vijay_kedia
+    display_name: "Vijay Kishanlal Kedia"
+    aliases:
+      - "VIJAY KISHANLAL KEDIA"
+      - "VIJAY KEDIA"
+      - "Vijay Krishanlal Kedia"
+      - "ANKIT VIJAY KEDIA"          # son, run as part of family holding
+    related_entities:               # same money, not a separate "pick"
+      - "KEDIA SECURITIES PRIVATE LIMITED"
+      - "KEDIA SECURITIES PVT LTD"
+      - "KEDIA SECURITIES LIMITED"
+    self_owned_exclude: []          # no known listed promoter vehicle
+
+  - investor_id: ashish_dhawan
+    display_name: "Ashish Dhawan"
+    aliases:
+      - "ASHISH DHAWAN"
+    related_entities: []
+    self_owned_exclude: []
+
+  - investor_id: akash_bhanshali
+    display_name: "Akash Bhanshali"
+    aliases:
+      - "AKASH BHANSHALI"
+      - "AKASH MANEK BHANSHALI"
+      - "Akash Manek Bhanshali"
+      - "AKASH BHANSALI"           # common misspelling seen in filings
+    related_entities:
+      - "OM PRAKASH BHANSALI"      # family holding co-filed alongside his own stake
+      - "OM PRAKASH BHANSALI HUF"
+    self_owned_exclude: []
+
+  - investor_id: mukul_agrawal
+    display_name: "Mukul Mahavir Prasad Agrawal"
+    aliases:
+      - "MUKUL MAHAVIR AGRAWAL"
+      - "MUKUL MAHAVIR PRASAD AGRAWAL"
+      - "Mukul Mahavir Agrawal"
+      - "MUKUL AGRAWAL"
+      - "ASHA MUKUL AGRAWAL"        # spouse, tracked separately if it recurs
+    related_entities: []
+    self_owned_exclude: []
+
+  - investor_id: rakesh_jhunjhunwala
+    display_name: "Rakesh Jhunjhunwala & Associates (Rare Enterprises)"
+    aliases:
+      - "RAKESH JHUNJHUNWALA"
+      - "RAKESH RADHESHYAM JHUNJHUNWALA"
+      - "REKHA JHUNJHUNWALA"        # estate now managed in her name post-2022
+      - "RARE ENTERPRISES"
+    related_entities: []
+    self_owned_exclude: []
+
+  - investor_id: madhusudan_kela
+    display_name: "Madhusudan Kela"
+    aliases:
+      - "MADHUSUDAN KELA"
+      - "MADHU KELA"
+      - "MAHI MADHUSUDAN KELA"      # family entity, same money
+    related_entities: []
+    self_owned_exclude:
+      - "MKVENTURES CAPITAL LTD"    # his own NBFC/holding co -- exclude, not a "pick"
+      - "MK VENTURES CAPITAL LTD"
+
+  - investor_id: dolly_khanna
+    display_name: "Dolly Khanna"
+    aliases:
+      - "DOLLY KHANNA"
+    related_entities:
+      - "RAJIV KHANNA"              # husband, manages the portfolio, same money
+    self_owned_exclude: []
+
+  - investor_id: ashish_kacholia
+    display_name: "Ashish Kacholia"
+    aliases:
+      - "ASHISH KACHOLIA"
+    related_entities:
+      - "LUCKY SECURITIES"          # his broking firm; verify before treating as pass-through
+    self_owned_exclude: []
+
+  - investor_id: sunil_singhania
+    display_name: "Sunil Singhania (Abakkus Asset Manager)"
+    aliases:
+      - "SUNIL SINGHANIA"
+    related_entities:
+      # Abakkus runs several separate SEBI-registered funds; all are
+      # Singhania's house view and should be AGGREGATED, not excluded.
+      - "ABAKKUS EMERGING OPPORTUNITIES FUND-1"
+      - "ABAKKUS EMERGING OPPORTUNITIES FUND -1"
+      - "ABAKKUS EMERGING OPPORTUNITIES FUND"
+      - "ABAKKUS GROWTH FUND-1"
+      - "ABAKKUS GROWTH FUND-2"
+      - "ABAKKUS GROWTH FUND - 1"
+      - "ABAKKUS GROWTH FUND - 2"
+      - "ABAKKUS DIVERSIFIED ALPHA FUND"
+      - "ABAKKUS DIVERSIFIED ALPHA FUND-2"
+      - "ABAKKUS FLEXI CAP FUND"
+      - "ABAKKUS FOUR2EIGHT OPPORTUNITIES FUND"
+      - "ABAKKUS MUTUAL FUND"
+    self_owned_exclude: []
+
+  - investor_id: anil_kumar_goel
+    display_name: "Anil Kumar Goel & Associates"
+    aliases:
+      - "ANIL KUMAR GOEL"
+      - "A K GOEL"
+    related_entities:
+      - "ANIL KUMAR GOEL AND ASSOCIATES"
+      - "SEEMA GOEL"                # spouse, frequently co-listed
+    self_owned_exclude: []
+    # NOTE: "ANIL KUMAR" alone is too generic to safely match (common name) --
+    # deliberately NOT listed as an alias. Only exact full-name matches count.
+
+# ---------------------------------------------------------------------------
+# Global settings used by the matching script (scripts/match_investor.py)
+# ---------------------------------------------------------------------------
+matching:
+  # Minimum fuzzy-match score (0-100, via rapidfuzz) to accept a name as a
+  # match against an alias/related_entity, before falling back to exact match.
+  fuzzy_threshold: 90
+
+  # Names too generic to ever fuzzy-match (common Indian names that could
+  # collide with unrelated small shareholders). Require EXACT match only.
+  generic_names_require_exact_match:
+    - "ANIL KUMAR"
+    - "ANIL KUMAR GOEL"

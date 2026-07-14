@@ -1,0 +1,7 @@
+pandas
+requests
+PyYAML
+rapidfuzz
+openpyxl
+lxml
+beautifulsoup4
